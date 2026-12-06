@@ -235,6 +235,12 @@ export function mapFirebaseAuthError(error: unknown): string {
     typeof error === 'object' && error !== null && 'code' in error
       ? String((error as { code: string }).code)
       : '';
+
+  // Keep original technical details strictly in console logs for teachers/developers
+  if (error) {
+    console.warn('[Skilopia Auth]', code || 'unknown-error', error);
+  }
+
   switch (code) {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
@@ -244,12 +250,18 @@ export function mapFirebaseAuthError(error: unknown): string {
       return 'صيغة البريد الإلكتروني غير صحيحة. يرجى التأكد من كتابته بشكل سليم.';
     case 'auth/missing-email':
       return 'يرجى كتابة بريدك الإلكتروني أولاً.';
+    case 'auth/missing-password':
+      return 'يرجى كتابة كلمة المرور أولاً.';
     case 'auth/email-already-in-use':
-      return 'هذا البريد الإلكتروني مسجل بالفعل. جرب تسجيل الدخول.';
+      return 'هذا البريد الإلكتروني مسجل بالفعل. جرب تسجيل الدخول بدلاً من إنشاء حساب جديد.';
     case 'auth/weak-password':
       return 'كلمة المرور ضعيفة، يجب أن تكون ٦ أحرف على الأقل.';
     case 'auth/operation-not-allowed':
-      return 'هذه الطريقة غير مفعّلة حالياً. يمكنك المتابعة باستخدام حساب Google أو التواصل مع المعلم.';
+      return 'الدخول بالبريد وكلمة المرور غير متاح حالياً — سجّل بحساب Google';
+    case 'auth/user-disabled':
+      return 'تم إيقاف هذا الحساب مؤقتاً. يرجى التواصل مع المدرس للمساعدة.';
+    case 'auth/account-exists-with-different-credential':
+      return 'هذا البريد مسجل بطريقة دخول مختلفة. جرب الدخول بالبريد وكلمة المرور أو بحساب Google.';
     case 'auth/popup-closed-by-user':
     case 'auth/user-cancelled':
       return 'تم إغلاق نافذة تسجيل الدخول قبل إتمام العملية.';
@@ -257,14 +269,17 @@ export function mapFirebaseAuthError(error: unknown): string {
       return 'تم إلغاء طلب تسجيل الدخول السابق. يرجى المحاولة مرة أخرى.';
     case 'auth/popup-blocked':
       return 'تعذر فتح نافذة تسجيل الدخول المنبثقة. يرجى السماح بالنوافذ المنبثقة لهذا الموقع ثم المحاولة مجدداً.';
+    case 'auth/unauthorized-domain':
+      return 'تعذر تسجيل الدخول من هذا الرابط حالياً. يرجى التواصل مع المدرس.';
     case 'auth/network-request-failed':
-      return 'تعذر الاتصال بالشبكة. يرجى التحقق من اتصالك بالإنترنت والمحاولة مجدداً.';
+      return 'تعذر الاتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.';
     case 'auth/too-many-requests':
-      return 'تم تنفيذ محاولات كثيرة. يرجى الانتظار قليلاً ثم المحاولة مجدداً.';
+      return 'تم تنفيذ محاولات كثيرة خلال وقت قصير. يرجى الانتظار قليلاً ثم المحاولة مجدداً.';
+    case 'auth/expired-action-code':
+    case 'auth/invalid-action-code':
+      return 'انتهت صلاحية هذا الرابط أو لم يعد صالحاً. يرجى طلب رابط جديد.';
     default:
-      return error instanceof Error && /^[\u0600-\u06FF]/.test(error.message.trim())
-        ? error.message
-        : 'حدث خطأ أثناء المصادقة. يرجى المحاولة مرة أخرى.';
+      return 'حدث خطأ غير متوقع أثناء تسجيل الدخول. يرجى المحاولة مرة أخرى.';
   }
 }
 
