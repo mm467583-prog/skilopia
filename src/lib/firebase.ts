@@ -5,8 +5,10 @@ import { getStorage } from 'firebase/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'mm467583@gmail.com';
-export const SKILOPIA_LOGO_URL =
-  '/assets/aistudio/7f7ac4a2-8bfd-49ff-90b0-976230f3cbbb_87e03a7c.jpg';
+const APP_BASE_URL = import.meta.env?.BASE_URL ?? '/';
+const NORMALIZED_BASE_URL = APP_BASE_URL.endsWith('/') ? APP_BASE_URL : `${APP_BASE_URL}/`;
+
+export const SKILOPIA_LOGO_URL = `${NORMALIZED_BASE_URL}assets/aistudio/7f7ac4a2-8bfd-49ff-90b0-976230f3cbbb_87e03a7c.jpg`;
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
