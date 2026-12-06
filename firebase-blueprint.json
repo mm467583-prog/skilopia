@@ -1,0 +1,205 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student or teacher profile with approval status and contact details",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "gradeLevel": { "type": "string", "maxLength": 80 },
+        "avatarStoragePath": { "type": "string", "maxLength": 500 },
+        "joinRequestNote": { "type": "string", "maxLength": 400 },
+        "role": { "type": "string", "enum": ["student", "teacher"] },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "status", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted teacher/admin registry document keyed by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "CourseSettings": {
+      "title": "CourseSettings",
+      "description": "Customizable subject, educational stage, teacher name, and welcome message",
+      "type": "object",
+      "properties": {
+        "subjectName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "stageName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "teacherName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "welcomeMessage": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subjectName", "stageName", "teacherName", "welcomeMessage", "updatedAt"]
+    },
+    "Unit": {
+      "title": "Unit",
+      "description": "Curriculum unit grouping lessons",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "description": { "type": "string", "maxLength": 800 },
+        "order": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "order", "isPublished", "createdAt", "updatedAt"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Lesson within a unit containing protected Firebase Storage video path, text content, and optional PDF attachments",
+      "type": "object",
+      "properties": {
+        "unitId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "content": { "type": "string", "maxLength": 20000 },
+        "order": { "type": "number" },
+        "durationMinutes": { "type": "number" },
+        "videoStoragePath": { "type": "string", "maxLength": 500 },
+        "videoFileName": { "type": "string", "maxLength": 200 },
+        "attachments": { "type": "array" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["unitId", "title", "summary", "content", "order", "durationMinutes", "videoStoragePath", "videoFileName", "attachments", "isPublished", "createdAt", "updatedAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Multiple choice quiz linked to a unit or lesson",
+      "type": "object",
+      "properties": {
+        "unitId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 600 },
+        "passingScore": { "type": "number" },
+        "questions": { "type": "array" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["unitId", "lessonId", "title", "description", "passingScore", "questions", "isPublished", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Immutable graded MCQ quiz attempt for a student",
+      "type": "object",
+      "properties": {
+        "quizId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizTitle": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "answers": { "type": "array" },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "percentage": { "type": "number" },
+        "passed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quizId", "quizTitle", "studentId", "studentName", "answers", "score", "totalQuestions", "percentage", "passed", "createdAt"]
+    },
+    "StudentProgress": {
+      "title": "StudentProgress",
+      "description": "Tracks completed lessons and resume point for each student",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completedLessonIds": { "type": "array" },
+        "lastLessonId": { "type": "string", "maxLength": 128 },
+        "lastUnitId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "completedLessonIds", "lastLessonId", "lastUnitId", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Teacher announcement broadcast to approved students",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 4000 },
+        "isPinned": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "isPinned", "authorId", "authorName", "createdAt", "updatedAt"]
+    },
+    "LessonQuestion": {
+      "title": "LessonQuestion",
+      "description": "Private student question on a lesson and teacher reply",
+      "type": "object",
+      "properties": {
+        "lessonId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lessonTitle": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "unitId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "questionText": { "type": "string", "minLength": 3, "maxLength": 2000 },
+        "answerText": { "type": "string", "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["open", "answered"] },
+        "answeredBy": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lessonId", "lessonTitle", "unitId", "studentId", "studentName", "questionText", "answerText", "status", "answeredBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles containing PII and approval status; readable only by owner or teacher/admin"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Registry of additional teacher/admin UIDs"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CourseSettings" },
+      "description": "Public course metadata such as subject and educational stage"
+    },
+    "/units/{unitId}": {
+      "schema": { "$ref": "#/entities/Unit" },
+      "description": "Course curriculum units accessible only to approved students and teacher"
+    },
+    "/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/Lesson" },
+      "description": "Course lessons with protected Firebase Storage video paths and PDF references"
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Multiple choice quizzes linked to units or lessons"
+    },
+    "/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Student quiz attempts; strictly isolated to owning student or teacher"
+    },
+    "/studentProgress/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentProgress" },
+      "description": "Per-student completed lessons and resume pointer; strictly isolated to owning student or teacher"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Teacher announcements visible to approved students"
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/LessonQuestion" },
+      "description": "Student lesson questions and teacher answers; isolated to owning student or teacher"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Global deny by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // Note: Uses the Firestore database ID from firebase-applet-config.json
+    // When deploying to a custom default Firestore database, replace the database ID with (default).
+    function userDoc() {
+      return firestore.get(/databases/ai-studio-aa22e290-0641-472d-950a-b927aa064382/documents/users/$(request.auth.uid));
+    }
+
+    function isTeacher() {
+      return isVerified() && (
+        request.auth.token.email == 'mm467583@gmail.com'
+        || firestore.exists(/databases/ai-studio-aa22e290-0641-472d-950a-b927aa064382/documents/admins/$(request.auth.uid))
+        || (userDoc().data.role == 'teacher' && userDoc().data.status == 'approved')
+      );
+    }
+
+    function isApprovedStudent() {
+      return isVerified() && userDoc().data.status == 'approved';
+    }
+
+    // Protected lesson videos: strictly readable by approved students or teacher; writable only by teacher
+    match /courses/videos/{unitId}/{lessonId}/{fileName} {
+      allow read: if isTeacher() || isApprovedStudent();
+      allow write: if isTeacher()
+        && request.resource != null
+        && request.resource.size <= 500 * 1024 * 1024
+        && request.resource.contentType.matches('video/(mp4|webm|ogg|quicktime)');
+      allow delete: if isTeacher();
+    }
+
+    // Protected lesson PDF attachments: strictly readable by approved students or teacher; writable only by teacher
+    match /courses/attachments/{unitId}/{lessonId}/{fileName} {
+      allow read: if isTeacher() || isApprovedStudent();
+      allow write: if isTeacher()
+        && request.resource != null
+        && request.resource.size <= 25 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+      allow delete: if isTeacher();
+    }
+
+    // Student & teacher profile avatars: strictly scoped to owner or teacher
+    match /avatars/{userId}/{fileName} {
+      allow read: if isTeacher() || (isVerified() && request.auth.uid == userId);
+      allow write: if isVerified()
+        && request.auth.uid == userId
+        && request.resource != null
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if isTeacher() || (isVerified() && request.auth.uid == userId);
+    }
+  }
+}

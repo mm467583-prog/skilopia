@@ -1,0 +1,8 @@
+{
+  "name": "Skilopia - سكيلوبيا",
+  "description": "منصة تعليمية عربية متكاملة لإدارة الدروس المحمية والاختبارات التفاعلية ومتابعة الطلاب",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
